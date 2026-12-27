@@ -164,6 +164,15 @@
     }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+    .note-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(91,141,239,0.25);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
   </style>
 </head>
 <body>
@@ -175,8 +184,6 @@
       </div>
       <nav class="nav">
         <a href="#stats">Stats</a>
-        <a href="#buyers">Buyers</a>
-        <a href="#leaderboard">Leaderboard</a>
         <a href="#about">About</a>
       </nav>
       <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" class="header-cta" id="buy-btn" target="_blank" rel="noopener">Buy on pump.fun</a>
@@ -201,91 +208,54 @@
 
     <section class="stats" id="stats">
       <div class="stat-card">
-        <div class="stat-label">Total Fees Collected</div>
-        <div class="stat-value accent" id="total-fees">$0.00</div>
-        <div class="stat-sub">All-time</div>
+        <div class="stat-label">Market Cap</div>
+        <div class="stat-value accent" id="market-cap">—</div>
+        <div class="stat-sub" id="price-sub">Price loading…</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Buybacks (Burn + LP)</div>
-        <div class="stat-value green" id="total-reinvested">$0.00</div>
-        <div class="stat-sub">Reinvested into the coin</div>
+        <div class="stat-label">24h Volume</div>
+        <div class="stat-value green" id="volume-24h">—</div>
+        <div class="stat-sub" id="txns-sub">Trades loading…</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Holder Rewards</div>
-        <div class="stat-value" id="holder-share">$0.00</div>
-        <div class="stat-sub">Paid to holders</div>
+        <div class="stat-label">Est. Creator Fees (24h)</div>
+        <div class="stat-value" id="est-fees">—</div>
+        <div class="stat-sub">~0.3% of volume</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Buybacks Triggered</div>
-        <div class="stat-value" id="buyback-count">0</div>
-        <div class="stat-sub">Automatic cycles</div>
+        <div class="stat-label">Price Change 24h</div>
+        <div class="stat-value" id="price-change">—</div>
+        <div class="stat-sub" id="pair-sub">Live from DexScreener</div>
       </div>
     </section>
 
-    <div class="live-indicator" style="margin-bottom: 32px;">
+    <div class="live-indicator" style="margin-bottom: 16px;" id="live-status">
       <span class="live-dot"></span>
-      Test CA live · 8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump
+      Loading live data…
+    </div>
+
+    <div class="note-box" id="fee-note">
+      The automated buyback + holder reward loop is not active on this test coin yet. Numbers below show live market data + estimated creator fees from volume. Once your real coin runs the fee loop, buybacks and holder payouts will appear here.
     </div>
 
     <section class="section">
-      <h2 class="section-title">Where the fees went</h2>
+      <h2 class="section-title">Where the fees went (once loop is live)</h2>
       <div class="fee-split">
         <div class="fee-card">
-          <div class="fee-percent" style="color: var(--green);" id="lp-amount">$0.00</div>
+          <div class="fee-percent" style="color: var(--green);" id="lp-amount">—</div>
           <div class="fee-label">Buyback + LP</div>
           <div class="fee-desc">Bought back and added to the pool (locked).</div>
         </div>
         <div class="fee-card">
-          <div class="fee-percent" style="color: var(--purple);" id="burn-amount">$0.00</div>
+          <div class="fee-percent" style="color: var(--purple);" id="burn-amount">—</div>
           <div class="fee-label">Buyback + Burn</div>
           <div class="fee-desc">Bought back and permanently burned.</div>
         </div>
         <div class="fee-card">
-          <div class="fee-percent" style="color: var(--accent);" id="holders-amount">$0.00</div>
+          <div class="fee-percent" style="color: var(--accent);" id="holders-amount">—</div>
           <div class="fee-label">Holders</div>
           <div class="fee-desc">Paid in SOL to holders pro-rata.</div>
         </div>
-      </div>
-    </section>
-
-    <section class="section two-col">
-      <div>
-        <h2 class="section-title" id="buyers">Latest Buyers</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Wallet</th>
-                <th>Buy Size</th>
-                <th>Fees Generated</th>
-                <th>To Buybacks</th>
-              </tr>
-            </thead>
-            <tbody id="recent-buyers">
-              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="placeholder-note">No activity yet. Shows real buyers after launch.</p>
-      </div>
-      <div>
-        <h2 class="section-title" id="leaderboard">Top Buyers</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Wallet</th>
-                <th>Total Bought</th>
-                <th>Fees</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body">
-              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="placeholder-note">Ranks by real buy volume after launch.</p>
       </div>
     </section>
 
@@ -325,7 +295,71 @@
   </footer>
 
   <script>
-    // CA is live – buttons now link directly to pump.fun
+    const CA = '8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump';
+
+    function fmtUsd(n) {
+      if (n == null || isNaN(n)) return '—';
+      if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(2) + 'M';
+      if (n >= 1_000) return '$' + (n / 1_000).toFixed(2) + 'K';
+      if (n >= 1) return '$' + n.toFixed(2);
+      if (n >= 0.0001) return '$' + n.toFixed(6);
+      return '$' + n.toExponential(2);
+    }
+
+    function fmtPct(n) {
+      if (n == null || isNaN(n)) return '—';
+      const sign = n > 0 ? '+' : '';
+      return sign + n.toFixed(1) + '%';
+    }
+
+    async function loadLiveData() {
+      const status = document.getElementById('live-status');
+      try {
+        const res = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + CA);
+        const data = await res.json();
+        const pair = data.pairs && data.pairs[0];
+
+        if (!pair) {
+          status.innerHTML = '<span class="live-dot"></span> No pair found for this CA';
+          return;
+        }
+
+        const mcap = pair.marketCap || pair.fdv || 0;
+        const vol = pair.volume?.h24 || 0;
+        const price = parseFloat(pair.priceUsd) || 0;
+        const change = pair.priceChange?.h24;
+        const buys = pair.txns?.h24?.buys || 0;
+        const sells = pair.txns?.h24?.sells || 0;
+
+        // Estimated creator fee ~0.3% of volume (bonding curve rate)
+        const estFees = vol * 0.003;
+
+        document.getElementById('market-cap').textContent = fmtUsd(mcap);
+        document.getElementById('price-sub').textContent = 'Price: ' + fmtUsd(price);
+        document.getElementById('volume-24h').textContent = fmtUsd(vol);
+        document.getElementById('txns-sub').textContent = buys + ' buys / ' + sells + ' sells';
+        document.getElementById('est-fees').textContent = fmtUsd(estFees);
+
+        const changeEl = document.getElementById('price-change');
+        changeEl.textContent = fmtPct(change);
+        changeEl.style.color = change >= 0 ? 'var(--green)' : 'var(--red)';
+
+        document.getElementById('pair-sub').textContent = pair.baseToken?.symbol || 'Live';
+
+        // Placeholder split for when the real loop is active
+        document.getElementById('lp-amount').textContent = '—';
+        document.getElementById('burn-amount').textContent = '—';
+        document.getElementById('holders-amount').textContent = '—';
+
+        status.innerHTML = '<span class="live-dot"></span> Live · ' + (pair.baseToken?.name || 'Token') + ' · Updated just now';
+      } catch (err) {
+        console.error(err);
+        status.innerHTML = '<span class="live-dot" style="background:var(--red)"></span> Failed to load live data';
+      }
+    }
+
+    loadLiveData();
+    setInterval(loadLiveData, 30000); // refresh every 30s
   </script>
 </body>
 </html>
