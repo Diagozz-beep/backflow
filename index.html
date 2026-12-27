@@ -116,7 +116,7 @@
     .fee-percent { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
     .fee-label { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     .fee-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
-    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th {
       text-align: left; padding: 14px 18px; font-size: 0.75rem; font-weight: 600;
@@ -125,6 +125,7 @@
     }
     td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
     tr:last-child td { border-bottom: none; }
+    .wallet { font-family: ui-monospace, monospace; font-size: 0.85rem; }
     .live-indicator {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.8rem; color: var(--green); font-weight: 500;
@@ -256,17 +257,17 @@
             <thead>
               <tr>
                 <th>Wallet</th>
-                <th>Buy Size</th>
-                <th>Fees Generated</th>
+                <th>Bought (SOL)</th>
+                <th>Fees</th>
                 <th>To Buybacks</th>
               </tr>
             </thead>
             <tbody id="recent-buyers">
-              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
+              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">Loading…</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="placeholder-note">Shows real buyers once connected to live trade feed.</p>
+        <p class="placeholder-note" id="buyers-note">Real wallets from on-chain data.</p>
       </div>
       <div>
         <h2 class="section-title" id="leaderboard">Top Buyers</h2>
@@ -281,11 +282,11 @@
               </tr>
             </thead>
             <tbody id="leaderboard-body">
-              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
+              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">Loading…</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="placeholder-note">Ranks by real buy volume after launch.</p>
+        <p class="placeholder-note" id="lb-note">Ranked by total SOL bought.</p>
       </div>
     </section>
 
@@ -326,13 +327,9 @@
 
   <script>
     const CA = '8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump';
-
-    // Internal split ratios – not displayed on the page
-    const SPLIT = {
-      holders: 0.10,
-      lp: 0.40,
-      burn: 0.30
-    };
+    const SPLIT = { holders: 0.10, lp: 0.40, burn: 0.30 };
+    const FEE_RATE = 0.003;
+    const BUYBACK_SHARE = SPLIT.lp + SPLIT.burn;
 
     function fmtUsd(n) {
       if (n == null || isNaN(n)) return '—';
@@ -347,6 +344,16 @@
       if (n == null || isNaN(n)) return '—';
       const sign = n > 0 ? '+' : '';
       return sign + n.toFixed(1) + '%';
+    }
+
+    function fmtSol(n) {
+      if (n == null || isNaN(n)) return '—';
+      return n.toFixed(3) + ' SOL';
+    }
+
+    function shortWallet(a) {
+      if (!a || a.length < 10) return a || '—';
+      return a.slice(0, 4) + '…' + a.slice(-4);
     }
 
     async function loadLiveData() {
@@ -368,7 +375,7 @@
         const buys = pair.txns?.h24?.buys || 0;
         const sells = pair.txns?.h24?.sells || 0;
 
-        const totalFees = vol * 0.003;
+        const totalFees = vol * FEE_RATE;
         const holdersShare = totalFees * SPLIT.holders;
         const lpShare = totalFees * SPLIT.lp;
         const burnShare = totalFees * SPLIT.burn;
@@ -396,7 +403,69 @@
       }
     }
 
+    async function loadTraders() {
+      try {
+        const res = await fetch('traders.json?t=' + Date.now());
+        const data = await res.json();
+        const traders = data.top_traders || [];
+
+        // Top Buyers leaderboard (all by put_in)
+        const lb = document.getElementById('leaderboard-body');
+        if (!traders.length) {
+          lb.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">No data yet</td></tr>';
+        } else {
+          lb.innerHTML = traders.map((t, i) => {
+            const fees = (t.put_in || 0) * FEE_RATE;
+            return '<tr>' +
+              '<td>' + (i + 1) + '</td>' +
+              '<td class="wallet" title="' + t.address + '">' +
+                '<a href="https://solscan.io/account/' + t.address + '" target="_blank" rel="noopener">' + shortWallet(t.address) + '</a>' +
+              '</td>' +
+              '<td>' + fmtSol(t.put_in) + '</td>' +
+              '<td>' + fmtSol(fees) + '</td>' +
+              '</tr>';
+          }).join('');
+        }
+
+        // Latest buyers = same list sorted by last_trade desc
+        const recent = [...traders].sort((a, b) => {
+          return (b.last_trade || '').localeCompare(a.last_trade || '');
+        }).slice(0, 8);
+
+        const rb = document.getElementById('recent-buyers');
+        if (!recent.length) {
+          rb.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">No data yet</td></tr>';
+        } else {
+          rb.innerHTML = recent.map(t => {
+            const fees = (t.put_in || 0) * FEE_RATE;
+            const toBb = fees * BUYBACK_SHARE;
+            return '<tr>' +
+              '<td class="wallet" title="' + t.address + '">' +
+                '<a href="https://solscan.io/account/' + t.address + '" target="_blank" rel="noopener">' + shortWallet(t.address) + '</a>' +
+              '</td>' +
+              '<td>' + fmtSol(t.put_in) + '</td>' +
+              '<td>' + fmtSol(fees) + '</td>' +
+              '<td>' + fmtSol(toBb) + '</td>' +
+              '</tr>';
+          }).join('');
+        }
+
+        if (data.updated) {
+          const note = 'On-chain · updated ' + data.updated.replace('T', ' ').replace('Z', ' UTC');
+          document.getElementById('buyers-note').textContent = note;
+          document.getElementById('lb-note').textContent = note + (data.holders ? ' · ' + data.holders + ' holders' : '');
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('leaderboard-body').innerHTML =
+          '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">Could not load traders</td></tr>';
+        document.getElementById('recent-buyers').innerHTML =
+          '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">Could not load traders</td></tr>';
+      }
+    }
+
     loadLiveData();
+    loadTraders();
     setInterval(loadLiveData, 30000);
   </script>
 </body>
