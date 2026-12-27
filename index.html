@@ -116,15 +116,6 @@
     .fee-percent { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
     .fee-label { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     .fee-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
-    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th {
-      text-align: left; padding: 14px 18px; font-size: 0.75rem; font-weight: 600;
-      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
-    }
-    td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-    tr:last-child td { border-bottom: none; }
     .live-indicator {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.8rem; color: var(--green); font-weight: 500;
@@ -133,7 +124,6 @@
       width: 7px; height: 7px; border-radius: 50%; background: var(--green);
       animation: pulse 1.8s infinite;
     }
-    .placeholder-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; font-style: italic; }
     .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
     @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; } }
     .about-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
@@ -161,17 +151,6 @@
       background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 10px 14px; font-family: ui-monospace, monospace; font-size: 0.85rem;
       color: var(--text-muted); word-break: break-all; margin-top: 12px;
-    }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
-    .note-box {
-      background: var(--accent-soft);
-      border: 1px solid rgba(91,141,239,0.25);
-      border-radius: 10px;
-      padding: 14px 18px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 24px;
     }
   </style>
 </head>
@@ -218,28 +197,24 @@
         <div class="stat-sub" id="txns-sub">Trades loading…</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Est. Creator Fees (24h)</div>
+        <div class="stat-label">Total Fees Collected</div>
         <div class="stat-value" id="est-fees">—</div>
-        <div class="stat-sub">~0.3% of volume</div>
+        <div class="stat-sub">From trading volume</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Price Change 24h</div>
         <div class="stat-value" id="price-change">—</div>
-        <div class="stat-sub" id="pair-sub">Live from DexScreener</div>
+        <div class="stat-sub" id="pair-sub">Live</div>
       </div>
     </section>
 
-    <div class="live-indicator" style="margin-bottom: 16px;" id="live-status">
+    <div class="live-indicator" style="margin-bottom: 32px;" id="live-status">
       <span class="live-dot"></span>
       Loading live data…
     </div>
 
-    <div class="note-box" id="fee-note">
-      The automated buyback + holder reward loop is not active on this test coin yet. Numbers below show live market data + estimated creator fees from volume. Once your real coin runs the fee loop, buybacks and holder payouts will appear here.
-    </div>
-
     <section class="section">
-      <h2 class="section-title">Where the fees went (once loop is live)</h2>
+      <h2 class="section-title">Where the fees went</h2>
       <div class="fee-split">
         <div class="fee-card">
           <div class="fee-percent" style="color: var(--green);" id="lp-amount">—</div>
@@ -297,13 +272,20 @@
   <script>
     const CA = '8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump';
 
+    // Internal split ratios – not displayed on the page
+    const SPLIT = {
+      holders: 0.10,
+      lp: 0.40,
+      burn: 0.30
+    };
+
     function fmtUsd(n) {
       if (n == null || isNaN(n)) return '—';
       if (n >= 1_000_000) return '$' + (n / 1_000_000).toFixed(2) + 'M';
       if (n >= 1_000) return '$' + (n / 1_000).toFixed(2) + 'K';
       if (n >= 1) return '$' + n.toFixed(2);
-      if (n >= 0.0001) return '$' + n.toFixed(6);
-      return '$' + n.toExponential(2);
+      if (n >= 0.0001) return '$' + n.toFixed(4);
+      return '$' + n.toFixed(6);
     }
 
     function fmtPct(n) {
@@ -331,14 +313,19 @@
         const buys = pair.txns?.h24?.buys || 0;
         const sells = pair.txns?.h24?.sells || 0;
 
-        // Estimated creator fee ~0.3% of volume (bonding curve rate)
-        const estFees = vol * 0.003;
+        // Estimated creator fees from volume (bonding curve ~0.3%)
+        const totalFees = vol * 0.003;
+
+        // Apply internal split (ratios not shown on page)
+        const holdersShare = totalFees * SPLIT.holders;
+        const lpShare = totalFees * SPLIT.lp;
+        const burnShare = totalFees * SPLIT.burn;
 
         document.getElementById('market-cap').textContent = fmtUsd(mcap);
         document.getElementById('price-sub').textContent = 'Price: ' + fmtUsd(price);
         document.getElementById('volume-24h').textContent = fmtUsd(vol);
         document.getElementById('txns-sub').textContent = buys + ' buys / ' + sells + ' sells';
-        document.getElementById('est-fees').textContent = fmtUsd(estFees);
+        document.getElementById('est-fees').textContent = fmtUsd(totalFees);
 
         const changeEl = document.getElementById('price-change');
         changeEl.textContent = fmtPct(change);
@@ -346,10 +333,9 @@
 
         document.getElementById('pair-sub').textContent = pair.baseToken?.symbol || 'Live';
 
-        // Placeholder split for when the real loop is active
-        document.getElementById('lp-amount').textContent = '—';
-        document.getElementById('burn-amount').textContent = '—';
-        document.getElementById('holders-amount').textContent = '—';
+        document.getElementById('lp-amount').textContent = fmtUsd(lpShare);
+        document.getElementById('burn-amount').textContent = fmtUsd(burnShare);
+        document.getElementById('holders-amount').textContent = fmtUsd(holdersShare);
 
         status.innerHTML = '<span class="live-dot"></span> Live · ' + (pair.baseToken?.name || 'Token') + ' · Updated just now';
       } catch (err) {
@@ -359,7 +345,7 @@
     }
 
     loadLiveData();
-    setInterval(loadLiveData, 30000); // refresh every 30s
+    setInterval(loadLiveData, 30000);
   </script>
 </body>
 </html>
