@@ -1,0 +1,64 @@
+name: Refresh traders
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch top traders from pumpdata
+        env:
+          PUMPDATA_API_KEY: ${{ secrets.PUMPDATA_API_KEY }}
+          CA: 8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump
+        run: |
+          if [ -z "$PUMPDATA_API_KEY" ]; then
+            echo "Missing secret PUMPDATA_API_KEY"
+            exit 1
+          fi
+          curl -sS -H "x-api-key: $PUMPDATA_API_KEY" \
+            "https://pumpdata.fun/launch/$CA" -o /tmp/launch.json
+          python3 << 'PY'
+          import json, datetime
+          d = json.load(open("/tmp/launch.json"))
+          traders = sorted(d.get("top_traders") or [], key=lambda t: t.get("put_in") or 0, reverse=True)
+          out = {
+            "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "mint": d.get("mint"),
+            "holders": d.get("holders"),
+            "top_traders": [
+              {
+                "address": t["address"],
+                "put_in": t.get("put_in"),
+                "took_out": t.get("took_out"),
+                "trades": t.get("trades"),
+                "last_trade": t.get("last_trade"),
+              }
+              for t in traders[:10]
+            ],
+            "top_holders": [
+              {"address": h["address"], "share": h.get("share")}
+              for h in (d.get("top_holders") or [])[:10]
+            ],
+          }
+          open("traders.json", "w").write(json.dumps(out))
+          print("wrote", len(out["top_traders"]), "traders")
+          PY
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add traders.json
+          if git diff --staged --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: refresh traders.json"
+            git push
+          fi
