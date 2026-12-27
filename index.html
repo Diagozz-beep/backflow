@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backflow | $BFLW – Fees Become Buy Pressure</title>
+  <title>Backflow | $BFLW – Fees Become Buys</title>
   <meta name="description" content="Backflow ($BFLW) – Fees automatically reinvested into buybacks and holder rewards. Transparent real-time dashboard on Solana." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -190,7 +190,7 @@
         <span class="badge-dot"></span>
         Automated fee loop
       </div>
-      <h1>Fees become<br>buy pressure.</h1>
+      <h1>Fees become<br>buys.</h1>
       <p class="hero-sub">
         Trading fees are automatically turned into buybacks and holder rewards. Transparent and on-chain.
       </p>
@@ -267,7 +267,7 @@
             </tbody>
           </table>
         </div>
-        <p class="placeholder-note" id="buyers-note">Real wallets from on-chain data.</p>
+        <p class="placeholder-note" id="buyers-note">Refreshes every 10 minutes.</p>
       </div>
       <div>
         <h2 class="section-title" id="leaderboard">Top Buyers</h2>
@@ -286,7 +286,7 @@
             </tbody>
           </table>
         </div>
-        <p class="placeholder-note" id="lb-note">Ranked by total SOL bought.</p>
+        <p class="placeholder-note" id="lb-note">Refreshes every 10 minutes.</p>
       </div>
     </section>
 
@@ -297,7 +297,7 @@
           <h3>Automated fee loop</h3>
           <p>Every trading fee is automatically claimed and put to work.</p>
           <p>Fees are automatically turned into buybacks that deepen the liquidity pool, buybacks that are burned, and direct rewards paid to holders.</p>
-          <p>The more volume the coin generates, the more buy pressure and holder rewards are created. All actions are on-chain and visible.</p>
+          <p>The more volume the coin generates, the more buys and holder rewards are created. All actions are on-chain and visible.</p>
           <div class="ca-box" id="ca-display">Contract Address: 8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump</div>
         </div>
         <div class="about-card">
@@ -320,7 +320,7 @@
         <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" id="footer-pump" target="_blank" rel="noopener">pump.fun</a>
         <a href="#about">About</a>
       </div>
-      <p>Backflow ($BFLW) · Solana · Fees become buy pressure.</p>
+      <p>Backflow ($BFLW) · Solana · Fees become buys.</p>
       <p style="margin-top: 8px; font-size: 0.8rem;">This is a highly speculative asset. Do your own research.</p>
     </div>
   </footer>
@@ -409,7 +409,6 @@
         const data = await res.json();
         const traders = data.top_traders || [];
 
-        // Top Buyers leaderboard (all by put_in)
         const lb = document.getElementById('leaderboard-body');
         if (!traders.length) {
           lb.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);text-align:center">No data yet</td></tr>';
@@ -427,7 +426,6 @@
           }).join('');
         }
 
-        // Latest buyers = same list sorted by last_trade desc
         const recent = [...traders].sort((a, b) => {
           return (b.last_trade || '').localeCompare(a.last_trade || '');
         }).slice(0, 8);
@@ -450,10 +448,14 @@
           }).join('');
         }
 
+        const base = 'Refreshes every 10 minutes';
         if (data.updated) {
-          const note = 'On-chain · updated ' + data.updated.replace('T', ' ').replace('Z', ' UTC');
-          document.getElementById('buyers-note').textContent = note;
-          document.getElementById('lb-note').textContent = note + (data.holders ? ' · ' + data.holders + ' holders' : '');
+          const when = data.updated.replace('T', ' ').replace('Z', ' UTC');
+          document.getElementById('buyers-note').textContent = base + ' · last update ' + when;
+          document.getElementById('lb-note').textContent = base + ' · last update ' + when + (data.holders ? ' · ' + data.holders + ' holders' : '');
+        } else {
+          document.getElementById('buyers-note').textContent = base;
+          document.getElementById('lb-note').textContent = base;
         }
       } catch (err) {
         console.error(err);
@@ -467,6 +469,7 @@
     loadLiveData();
     loadTraders();
     setInterval(loadLiveData, 30000);
+    setInterval(loadTraders, 10 * 60 * 1000);
   </script>
 </body>
 </html>
