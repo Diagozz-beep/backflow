@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-labelledby="title">
+<title id="title">Backflow</title>
+<defs>
+  <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00ff39"/><stop offset=".55" stop-color="#00c92d"/><stop offset="1" stop-color="#007c20"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e34cff"/><stop offset=".48" stop-color="#00eaff"/><stop offset="1" stop-color="#246bff"/></linearGradient>
+  <filter id="glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="600" height="400" fill="#000"/>
+<g filter="url(#glow)" stroke-linejoin="round">
+ <path d="M75 158 C112 42 220 16 328 28 C398 36 454 76 492 122 L522 93 L529 204 L418 170 L454 148 C421 104 373 79 319 75 C219 67 135 94 75 158Z" fill="url(#green)" stroke="url(#edge)" stroke-width="5"/>
+ <path d="M525 242 C488 358 380 384 272 372 C202 364 146 324 108 278 L78 307 L71 196 L182 230 L146 252 C179 296 227 321 281 325 C381 333 465 306 525 242Z" fill="url(#green)" stroke="url(#edge)" stroke-width="5"/>
+</g>
+<text x="300" y="221" text-anchor="middle" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="78" font-weight="700" letter-spacing="-3">backflow</text>
+</svg>
