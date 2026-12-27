@@ -51,12 +51,7 @@
       display: flex; align-items: center; gap: 10px;
       font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em;
     }
-    .logo-mark {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, #5b8def, #3b6de0);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 800; color: white;
-    }
+    .logo-image { display: block; width: 82px; height: 55px; object-fit: contain; }
     .nav { display: flex; gap: 28px; font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
     .nav a { color: var(--text-muted); transition: color 0.15s; }
     .nav a:hover { color: var(--text); text-decoration: none; }
@@ -171,8 +166,7 @@
   <header>
     <div class="container header-inner">
       <div class="logo">
-        <div class="logo-mark">B</div>
-        <span>Backflow</span>
+        <img class="logo-image" src="backflow-logo.webp" alt="Backflow" />
       </div>
       <nav class="nav">
         <a href="#stats">Stats</a>
@@ -180,7 +174,7 @@
         <a href="#leaderboard">Leaderboard</a>
         <a href="#about">About</a>
       </nav>
-      <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" class="header-cta" id="buy-btn" target="_blank" rel="noopener">Buy on pump.fun</a>
+      <a href="https://pump.fun/coin/CqbAcak3iXXgxiJ9NTY3Whkw586kgCvRtEH8LF6Rpump" class="header-cta" id="buy-btn" target="_blank" rel="noopener">Buy on pump.fun</a>
     </div>
   </header>
 
@@ -195,7 +189,7 @@
         Trading fees are automatically turned into buybacks and holder rewards. Transparent and on-chain.
       </p>
       <div class="hero-actions">
-        <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" class="btn btn-primary" id="hero-buy" target="_blank" rel="noopener">Buy $BFLW</a>
+        <a href="https://pump.fun/coin/CqbAcak3iXXgxiJ9NTY3Whkw586kgCvRtEH8LF6Rpump" class="btn btn-primary" id="hero-buy" target="_blank" rel="noopener">Buy $BFLW</a>
         <a href="#about" class="btn btn-secondary">How it works</a>
       </div>
     </section>
@@ -298,7 +292,7 @@
           <p>Every trading fee is automatically claimed and put to work.</p>
           <p>Fees are automatically turned into buybacks that deepen the liquidity pool, buybacks that are burned, and direct rewards paid to holders.</p>
           <p>The more volume the coin generates, the more buys and holder rewards are created. All actions are on-chain and visible.</p>
-          <div class="ca-box" id="ca-display">Contract Address: 8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump</div>
+          <div class="ca-box" id="ca-display">Contract Address: CqbAcak3iXXgxiJ9NTY3Whkw586kgCvRtEH8LF6Rpump</div>
         </div>
         <div class="about-card">
           <h3>How it works</h3>
@@ -319,7 +313,7 @@
   <footer>
     <div class="container">
       <div class="footer-links">
-        <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" id="footer-pump" target="_blank" rel="noopener">pump.fun</a>
+        <a href="https://pump.fun/coin/CqbAcak3iXXgxiJ9NTY3Whkw586kgCvRtEH8LF6Rpump" id="footer-pump" target="_blank" rel="noopener">pump.fun</a>
         <a href="#about">About</a>
       </div>
       <p>Backflow ($BFLW) · Solana · Fees become buys.</p>
@@ -328,7 +322,7 @@
   </footer>
 
   <script>
-    const CA = '8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump';
+    const CA = 'CqbAcak3iXXgxiJ9NTY3Whkw586kgCvRtEH8LF6Rpump';
     const SPLIT = { holders: 0.10, lp: 0.40, burn: 0.30 };
     const FEE_RATE = 0.003;
     const BUYBACK_SHARE = SPLIT.lp + SPLIT.burn;
