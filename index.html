@@ -116,6 +116,15 @@
     .fee-percent { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
     .fee-label { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     .fee-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th {
+      text-align: left; padding: 14px 18px; font-size: 0.75rem; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    }
+    td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
     .live-indicator {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.8rem; color: var(--green); font-weight: 500;
@@ -124,6 +133,7 @@
       width: 7px; height: 7px; border-radius: 50%; background: var(--green);
       animation: pulse 1.8s infinite;
     }
+    .placeholder-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; font-style: italic; }
     .about-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
     @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; } }
     .about-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
@@ -152,6 +162,8 @@
       padding: 10px 14px; font-family: ui-monospace, monospace; font-size: 0.85rem;
       color: var(--text-muted); word-break: break-all; margin-top: 12px;
     }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -163,6 +175,8 @@
       </div>
       <nav class="nav">
         <a href="#stats">Stats</a>
+        <a href="#buyers">Buyers</a>
+        <a href="#leaderboard">Leaderboard</a>
         <a href="#about">About</a>
       </nav>
       <a href="https://pump.fun/coin/8MB6AbxqecuPVJqf8A9RXsgroKewdDrfqXw3mFsspump" class="header-cta" id="buy-btn" target="_blank" rel="noopener">Buy on pump.fun</a>
@@ -231,6 +245,47 @@
           <div class="fee-label">Holders</div>
           <div class="fee-desc">Paid in SOL to holders pro-rata.</div>
         </div>
+      </div>
+    </section>
+
+    <section class="section two-col">
+      <div>
+        <h2 class="section-title" id="buyers">Latest Buyers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wallet</th>
+                <th>Buy Size</th>
+                <th>Fees Generated</th>
+                <th>To Buybacks</th>
+              </tr>
+            </thead>
+            <tbody id="recent-buyers">
+              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="placeholder-note">Shows real buyers once connected to live trade feed.</p>
+      </div>
+      <div>
+        <h2 class="section-title" id="leaderboard">Top Buyers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Wallet</th>
+                <th>Total Bought</th>
+                <th>Fees</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No data yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="placeholder-note">Ranks by real buy volume after launch.</p>
       </div>
     </section>
 
@@ -313,10 +368,7 @@
         const buys = pair.txns?.h24?.buys || 0;
         const sells = pair.txns?.h24?.sells || 0;
 
-        // Estimated creator fees from volume (bonding curve ~0.3%)
         const totalFees = vol * 0.003;
-
-        // Apply internal split (ratios not shown on page)
         const holdersShare = totalFees * SPLIT.holders;
         const lpShare = totalFees * SPLIT.lp;
         const burnShare = totalFees * SPLIT.burn;
