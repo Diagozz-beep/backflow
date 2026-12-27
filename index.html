@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backflow | $BFLW – Fees Become Buy Pressure</title>
+  <meta name="description" content="Backflow ($BFLW) – Fees automatically reinvested into buybacks and holder rewards. Transparent real-time dashboard on Solana." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070a;
+      --bg-card: #0f0f14;
+      --bg-card-hover: #15151c;
+      --border: #1e1e28;
+      --text: #f0f0f5;
+      --text-muted: #8b8b9e;
+      --accent: #5b8def;
+      --accent-soft: rgba(91, 141, 239, 0.12);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --orange: #f59e0b;
+      --purple: #a78bfa;
+      --red: #ef4444;
+      --radius: 12px;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 7, 10, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #5b8def, #3b6de0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .nav {
+      display: flex;
+      gap: 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav a {
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .header-cta {
+      background: var(--accent);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+
+    .header-cta:hover {
+      opacity: 0.9;
+      text-decoration: none;
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4a7de0;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      text-decoration: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 500px) {
+      .stats { grid-template-columns: 1fr; }
+      .nav { display: none; }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color 0.15s;
+    }
+
+    .stat-card:hover { border-color: #2a2a38; }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.accent { color: var(--accent); }
+
+    .section { margin-bottom: 56px; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .fee-split {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .fee-split { grid-template-columns: 1fr; }
+    }
+
+    .fee-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .fee-percent {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .fee-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .fee-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.015); }
+
+    .wallet {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .amount-positive {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .rank {
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 40px;
+    }
+
+    .rank-1 { color: #fbbf24; }
+    .rank-2 { color: #94a3b8; }
+    .rank-3 { color: #cd7f32; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .about-grid { grid-template-columns: 1fr; }
+    }
+
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .about-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .about-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .about-card p:last-child { margin-bottom: 0; }
+
+    .how-list {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .how-list li {
+      position: relative;
+      padding-left: 36px;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .how-list li:last-child { margin-bottom: 0; }
+
+    .how-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    .placeholder-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .ca-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      margin-top: 12px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        <div class="logo-mark">B</div>
+        <span>Backflow</span>
+      </div>
+      <nav class="nav">
+        <a href="#stats">Stats</a>
+        <a href="#buyers">Buyers</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#about">About</a>
+      </nav>
+      <a href="#" class="header-cta" id="buy-btn">Buy on pump.fun</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Automated fee loop
+      </div>
+      <h1>Fees become<br>buy pressure.</h1>
+      <p class="hero-sub">
+        Trading fees are automatically turned into buybacks and holder rewards. Transparent and on-chain.
+      </p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary" id="hero-buy">Buy $BFLW</a>
+        <a href="#about" class="btn btn-secondary">How it works</a>
+      </div>
+    </section>
+
+    <section class="stats" id="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Fees Collected</div>
+        <div class="stat-value accent" id="total-fees">$0.00</div>
+        <div class="stat-sub">All-time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Buybacks (Burn + LP)</div>
+        <div class="stat-value green" id="total-reinvested">$0.00</div>
+        <div class="stat-sub">Reinvested into the coin</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Holder Rewards</div>
+        <div class="stat-value" id="holder-share">$0.00</div>
+        <div class="stat-sub">Paid to holders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Buybacks Triggered</div>
+        <div class="stat-value" id="buyback-count">0</div>
+        <div class="stat-sub">Automatic cycles</div>
+      </div>
+    </section>
+
+    <div class="live-indicator" style="margin-bottom: 32px;">
+      <span class="live-dot"></span>
+      Live simulation · Real data after launch
+    </div>
+
+    <section class="section">
+      <h2 class="section-title">Where the fees went</h2>
+      <div class="fee-split">
+        <div class="fee-card">
+          <div class="fee-percent" style="color: var(--green);" id="lp-amount">$0.00</div>
+          <div class="fee-label">Buyback + LP</div>
+          <div class="fee-desc">Bought back and added to the pool (locked).</div>
+        </div>
+        <div class="fee-card">
+          <div class="fee-percent" style="color: var(--purple);" id="burn-amount">$0.00</div>
+          <div class="fee-label">Buyback + Burn</div>
+          <div class="fee-desc">Bought back and permanently burned.</div>
+        </div>
+        <div class="fee-card">
+          <div class="fee-percent" style="color: var(--accent);" id="holders-amount">$0.00</div>
+          <div class="fee-label">Holders</div>
+          <div class="fee-desc">Paid in SOL to holders pro-rata.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section two-col">
+      <div>
+        <h2 class="section-title" id="buyers">Latest Buyers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wallet</th>
+                <th>Buy Size</th>
+                <th>Fees Generated</th>
+                <th>To Buybacks</th>
+              </tr>
+            </thead>
+            <tbody id="recent-buyers"></tbody>
+          </table>
+        </div>
+        <p class="placeholder-note">Simulated activity. Real data after launch.</p>
+      </div>
+
+      <div>
+        <h2 class="section-title" id="leaderboard">Top Buyers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Wallet</th>
+                <th>Total Bought</th>
+                <th>Fees</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+        <p class="placeholder-note">Leaderboard ranks by cumulative buy volume.</p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h2 class="section-title">About Backflow</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>Automated fee loop</h3>
+          <p>
+            Every trading fee is automatically claimed and put to work.
+          </p>
+          <p>
+            Fees are automatically turned into buybacks that deepen the liquidity pool, buybacks that are burned, and direct rewards paid to holders.
+          </p>
+          <p>
+            The more volume the coin generates, the more buy pressure and holder rewards are created. All actions are on-chain and visible.
+          </p>
+          <div class="ca-box" id="ca-display">
+            Contract Address: Will appear here after launch
+          </div>
+        </div>
+        <div class="about-card">
+          <h3>How it works</h3>
+          <ol class="how-list">
+            <li>Users trade $BFLW on pump.fun / PumpSwap.</li>
+            <li>Trading fees accumulate and are claimed automatically.</li>
+            <li>Fees are split into buybacks and holder rewards.</li>
+            <li>Buybacks (burn + LP) and holder payouts execute on-chain.</li>
+            <li>Dashboard shows every collection and distribution in real time.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#" id="footer-pump">pump.fun</a>
+        <a href="#about">About</a>
+      </div>
+      <p>Backflow ($BFLW) · Solana · Fees become buy pressure.</p>
+      <p style="margin-top: 8px; font-size: 0.8rem;">This is a highly speculative asset. Do your own research.</p>
+    </div>
+  </footer>
+
+  <script>
+    const shortWallet = (addr) => addr.slice(0, 4) + '…' + addr.slice(-4);
+
+    function seededRandom(seed) {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+
+    const wallets = [
+      '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+      '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
+      '5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1',
+      '3xY9pL2mN4qR5sT6uV7wX8yZ9aB0cD1eF2gH3iJ4kL5',
+      'GThUX1RotuxyL9qY1x4sYqKqzqQzqQzqQzqQzqQzqQz',
+      '2AQdE7nT9vB3mK8pL1rS4tU6wX9yZ0aC2dF5gH7iJ9k',
+      '8HnR3pQ6sT9vW2xY5zA1bC4dE7fG0hI3jK6lM9nO2p',
+      '4JmK7nP0qR3sT6uV9wX2yZ5aB8cD1eF4gH7iJ0kL3m',
+      '6LpN9oQ2rS5tU8vW1xY4zA7bC0dE3fG6hI9jK2lM5n',
+      '1AqB4cD7eF0gH3iJ6kL9mN2oP5qR8sT1uV4wX7yZ0'
+    ];
+
+    let state = {
+      totalFees: 0,
+      totalReinvested: 0,
+      lpAmount: 0,
+      burnAmount: 0,
+      holderShare: 0,
+      buybackCount: 0,
+      recent: [],
+      leaderboard: []
+    };
+
+    function formatUSD(n) {
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateUI() {
+      document.getElementById('total-fees').textContent = formatUSD(state.totalFees);
+      document.getElementById('total-reinvested').textContent = formatUSD(state.totalReinvested);
+      document.getElementById('holder-share').textContent = formatUSD(state.holderShare);
+      document.getElementById('buyback-count').textContent = state.buybackCount.toLocaleString();
+      document.getElementById('lp-amount').textContent = formatUSD(state.lpAmount);
+      document.getElementById('burn-amount').textContent = formatUSD(state.burnAmount);
+      document.getElementById('holders-amount').textContent = formatUSD(state.holderShare);
+
+      const recentBody = document.getElementById('recent-buyers');
+      recentBody.innerHTML = state.recent.map(r => `
+        <tr>
+          <td class="wallet">${shortWallet(r.wallet)}</td>
+          <td>${formatUSD(r.buySize)}</td>
+          <td>${formatUSD(r.fees)}</td>
+          <td class="amount-positive">${formatUSD(r.toBuybacks)}</td>
+        </tr>
+      `).join('');
+
+      const lbBody = document.getElementById('leaderboard-body');
+      lbBody.innerHTML = state.leaderboard.map((r, i) => `
+        <tr>
+          <td class="rank rank-${i + 1}">${i + 1}</td>
+          <td class="wallet">${shortWallet(r.wallet)}</td>
+          <td>${formatUSD(r.totalBought)}</td>
+          <td>${formatUSD(r.fees)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function simulateTick() {
+      const wallet = wallets[Math.floor(Math.random() * wallets.length)];
+      const buySize = 20 + Math.random() * 480;
+      const feeRate = 0.0125;
+      const fees = buySize * feeRate;
+
+      const toLP = fees * 0.40;
+      const toBurn = fees * 0.30;
+      const toHolders = fees * 0.10;
+
+      state.totalFees += fees;
+      state.lpAmount += toLP;
+      state.burnAmount += toBurn;
+      state.totalReinvested += (toLP + toBurn);
+      state.holderShare += toHolders;
+      state.buybackCount = Math.floor(state.totalReinvested / 20);
+
+      state.recent.unshift({
+        wallet,
+        buySize,
+        fees,
+        toBuybacks: toLP + toBurn
+      });
+      if (state.recent.length > 8) state.recent.pop();
+
+      let entry = state.leaderboard.find(e => e.wallet === wallet);
+      if (!entry) {
+        entry = { wallet, totalBought: 0, fees: 0 };
+        state.leaderboard.push(entry);
+      }
+      entry.totalBought += buySize;
+      entry.fees += fees;
+      state.leaderboard.sort((a, b) => b.totalBought - a.totalBought);
+      state.leaderboard = state.leaderboard.slice(0, 8);
+
+      updateUI();
+    }
+
+    function seedData() {
+      for (let i = 0; i < 12; i++) {
+        const wallet = wallets[i % wallets.length];
+        const buySize = 50 + seededRandom(i * 7) * 600;
+        const fees = buySize * 0.0125;
+        const toLP = fees * 0.40;
+        const toBurn = fees * 0.30;
+        const toHolders = fees * 0.10;
+
+        state.totalFees += fees;
+        state.lpAmount += toLP;
+        state.burnAmount += toBurn;
+        state.totalReinvested += (toLP + toBurn);
+        state.holderShare += toHolders;
+        state.buybackCount = Math.floor(state.totalReinvested / 20);
+
+        state.recent.push({
+          wallet,
+          buySize,
+          fees,
+          toBuybacks: toLP + toBurn
+        });
+
+        let entry = state.leaderboard.find(e => e.wallet === wallet);
+        if (!entry) {
+          entry = { wallet, totalBought: 0, fees: 0 };
+          state.leaderboard.push(entry);
+        }
+        entry.totalBought += buySize;
+        entry.fees += fees;
+      }
+      state.recent = state.recent.slice(0, 8);
+      state.leaderboard.sort((a, b) => b.totalBought - a.totalBought);
+      state.leaderboard = state.leaderboard.slice(0, 8);
+      updateUI();
+    }
+
+    seedData();
+    setInterval(simulateTick, 4500 + Math.random() * 2500);
+
+    document.getElementById('buy-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Contract address and pump.fun link will be added immediately after launch.');
+    });
+    document.getElementById('hero-buy').addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Contract address and pump.fun link will be added immediately after launch.');
+    });
+  </script>
+</body>
+</html>
